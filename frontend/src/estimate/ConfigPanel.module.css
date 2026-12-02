@@ -77,6 +77,11 @@
   flex-shrink: 0;
 }
 
+.symbol {
+  font-style: italic;
+  color: #2d6a4f;
+}
+
 .caption {
   font-size: 11px;
   color: #777;

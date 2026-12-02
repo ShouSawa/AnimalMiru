@@ -6,7 +6,10 @@ export default function ConfigField({ field, value, draft, onEdit, onChange, onC
   return (
     <div className={styles.row}>
       <div className={styles.label}>
-        {field.label}
+        <span>
+          {field.label}
+          {field.symbol && <span className={styles.symbol}> {field.symbol}</span>}
+        </span>
         <span className={styles.caption}>
           {field.column ?? field.key} · {field.type}
         </span>
