@@ -12,6 +12,7 @@ import ConfigPanel from "../estimate/ConfigPanel";
 import useEstimateFrame from "../estimate/useEstimateFrame";
 import RouteLayer from "../estimate/RouteLayer";
 import useRangeFrames from "../estimate/useRangeFrames";
+import CompareArea from "../compare/CompareArea";
 
 const SENSOR_IDS = ["A1", "A2", "A3"];
 
@@ -295,6 +296,8 @@ export default function Home() {
       </div>
       </div>
 
+
+      <CompareArea startSec={pastFromSec} />
 
       <ConfigPanel onNodeSpacing={setNodeSpacing} />
 

@@ -5,7 +5,7 @@ const pad2 = (v) => String(v).padStart(2, "0");
 // ペイロードはカンマを含むので、全ての値をダブルクォートで囲む
 const csvRow = (cells) => cells.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",");
 
-function downloadCsv(text, fileName) {
+export function downloadCsv(text, fileName) {
   // Excelで開いても日本語が文字化けしないよう、UTF-8のBOMを先頭に付ける
   const url = URL.createObjectURL(new Blob(["﻿", text], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");

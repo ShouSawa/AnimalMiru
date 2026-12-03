@@ -1,0 +1,148 @@
+.panel {
+  box-sizing: border-box;
+  max-width: 1076px;
+  margin: 16px auto 0;
+  padding: 16px 20px;
+  background: #f1f8f4;
+  border: 1px solid #2d6a4f;
+  border-radius: 8px;
+  color: #222;
+  font-size: 13px;
+  text-align: left;
+}
+
+.title {
+  margin-bottom: 8px;
+  font-weight: bold;
+  font-size: 15px;
+  color: #2d6a4f;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.field input,
+.field select {
+  padding: 4px 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+  background: white;
+  color: #222;
+  color-scheme: light;
+}
+
+.button,
+.subButton {
+  padding: 6px 14px;
+  border: 1px solid #2d6a4f;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.button {
+  background: #2d6a4f;
+  color: white;
+  font-weight: bold;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.subButton {
+  background: white;
+  color: #2d6a4f;
+}
+
+.trials {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trials li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid #cfead9;
+}
+
+.message {
+  margin: 8px 0;
+}
+
+.section {
+  margin-top: 16px;
+}
+
+.heading {
+  margin-bottom: 6px;
+  font-weight: bold;
+  color: #2d6a4f;
+}
+
+/* 列の多い表は、狭い画面では横にスクロールする */
+.tableScroll {
+  overflow-x: auto;
+  margin-bottom: 8px;
+}
+
+.table {
+  border-collapse: collapse;
+  background: white;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 4px 8px;
+  border: 1px solid #cfead9;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.note {
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: #666;
+}
+
+.charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.chart {
+  flex: 1 1 420px;
+  max-width: 520px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 4px;
+  border: 1px solid #cfead9;
+}
