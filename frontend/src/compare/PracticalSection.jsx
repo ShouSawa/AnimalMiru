@@ -11,6 +11,41 @@ const matched = (directions, truth, est) => {
   return `${percent(hit / directions.length)}（${hit} / ${directions.length}試行）`;
 };
 
+// counts は [正解の区画][推定の区画] の秒数。正解の見出し、推定の見出し、一致する対角線を色分けする
+function ConfusionTable({ counts }) {
+  return (
+    <>
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th>正解＼推定</th>
+              {ZONES.map((zone) => (
+                <th key={zone} className={styles.estHead}>
+                  {zone}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {counts.map((row, i) => (
+              <tr key={ZONES[i]}>
+                <th className={styles.truthHead}>{ZONES[i]}</th>
+                {row.map((seconds, j) => (
+                  <td key={ZONES[j]} className={i === j ? styles.diagonal : undefined}>
+                    {seconds}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className={styles.note}>行（青）は正解の区画、列（ピンク）は推定の区画。オレンジは正解と推定が一致した秒数。</p>
+    </>
+  );
+}
+
 // 実用上の指標（侵入・退出方向と、3×3区画の混同行列）
 export default function PracticalSection({ report }) {
   const { directions, methods } = report;
@@ -30,10 +65,7 @@ export default function PracticalSection({ report }) {
       />
 
       <div className={styles.heading}>区画の混同行列（提案手法、秒数）</div>
-      <Table
-        head={["正解＼推定", ...ZONES]}
-        rows={methods[0].zone.confusion.map((row, i) => [ZONES[i], ...row])}
-      />
+      <ConfusionTable counts={methods[0].zone.confusion} />
     </div>
   );
 }

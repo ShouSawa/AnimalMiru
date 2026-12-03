@@ -64,12 +64,19 @@ export default function ProbSection({ report }) {
           xDomain={[0, 1]}
           xTicks={LEVELS.map((v) => ({ value: v, label: v }))}
           yMax={1}
+          caption="フィルタが「この円の中にいる確率は α」とする円（中心は est）に、正解が実際に入った秒の割合。対角線に近いほど確率が信頼できる。上なら円が大きすぎ（慎重すぎ）、下なら小さすぎ（自信過剰）。"
           series={[
             { label: "提案手法", color: "#2a78d6", points: report.calibration },
             { label: "理想（対角線）", color: "#888", dashed: true, points: [[0, 0], [1, 1]] },
           ]}
         />
-        <GroupChart title="radius90 ごとの誤差の中央値（est）" xLabel="radius90 [m]" yLabel="誤差の中央値 [m]" groups={report.by_radius} />
+        <GroupChart
+          title="radius90 ごとの誤差の中央値（est）"
+          xLabel="radius90 [m]"
+          yLabel="誤差の中央値 [m]"
+          groups={report.by_radius}
+          caption="秒を radius90 の大きさで分けた、est の誤差の中央値。右の棒ほど高ければ、radius90 が大きいときは実際の誤差も大きく、信頼度の目安に使える。数字はその区分の秒数。"
+        />
       </div>
       <Table
         head={["水準 α", ...report.calibration.map(([a]) => num(a))]}

@@ -9,6 +9,15 @@ const BLUE = "#2a78d6"; // 事後平均（mean）
 const ORANGE = "#eb6834"; // 最大点（est）
 const CDF_STEP_M = 0.25; // サーバーの累積分布の横軸の刻み
 
+const METHOD_NOTES = {
+  "提案（mean）": "格子ベイズフィルタの確率地図で、全セルの位置を確率で重み付けした平均。",
+  "提案（est）": "同じ確率地図で、確率が最大のセル。",
+  中心と答える: "センサを使わず、常に中心 (0, 0) と答える。何も推定しない場合の基準。",
+  視野の重心: "各センサの視野の重心を反応の強さで重み付けした点。確率も過去の秒も使わない。",
+  "予測なし（mean）": "過去の秒を使わず、その秒の反応だけで求めた確率の平均位置。予測の効果を見る。",
+  "予測なし（est）": "過去の秒を使わず、その秒の反応だけで求めた確率が最大のセル。",
+};
+
 // E(Δ) が最小になる Δ
 const bestDelta = (delay, key) =>
   delay.reduce((best, d) => (d[key] !== null && (best === null || d[key] < best[key]) ? d : best), null)?.delta ?? null;
@@ -27,7 +36,7 @@ export default function PointSection({ report }) {
     <div className={styles.section}>
       <div className={styles.heading}>手法の比較（点の誤差）</div>
       <Table
-        head={["手法", "中央値[m]", "平均[m]", "RMSE[m]", "90%点[m]", "最大[m]", "平均IG[bit]", "区画正解率", "隣まで許す", "κ"]}
+        head={["手法", "中央値[m]", "平均[m]", "RMSE[m]", "90%点[m]", "最大[m]", "平均IG[bit]", "区画正解率", "隣まで許す", "κ", "説明"]}
         rows={methods.map((m) => [
           m.name,
           num(m.error.median),
@@ -39,6 +48,7 @@ export default function PointSection({ report }) {
           percent(m.zone.accuracy),
           percent(m.zone.adjacent),
           num(m.zone.kappa),
+          <div className={styles.explain}>{METHOD_NOTES[m.name]}</div>,
         ])}
       />
 
@@ -69,6 +79,7 @@ export default function PointSection({ report }) {
           xDomain={[0, 15]}
           xTicks={[0, 3, 6, 9, 12, 15].map((v) => ({ value: v, label: v }))}
           yMax={1}
+          caption="誤差が r m以内に収まった秒の割合。曲線が左上にあるほど高精度で、高さ0.5の位置の r が中央値、0.9の位置が90%点。実線は推定が出た秒、破線は全秒が分母（破線の上限は検出率）。"
           series={[
             cdf(methods[0], "cdf_saved", BLUE, "mean（推定がある秒）"),
             cdf(methods[1], "cdf_saved", ORANGE, "est（推定がある秒）"),
@@ -80,15 +91,23 @@ export default function PointSection({ report }) {
           title="時刻ずれの感度"
           xLabel="Δ [秒]（正は推定が遅れていると仮定）"
           yLabel="誤差の中央値 [m]"
-          xDomain={[-3, 3]}
-          xTicks={[-3, -2, -1, 0, 1, 2, 3].map((v) => ({ value: v, label: v }))}
+          xDomain={[delay[0].delta, delay.at(-1).delta]}
+          xTicks={delay.filter((d) => Number.isInteger(d.delta)).map((d) => ({ value: d.delta, label: d.delta }))}
           yMax={niceMax(delay.flatMap((d) => [d.mean, d.est]))}
+          caption="推定が Δ 秒遅れていると仮定し、推定位置を Δ 秒前の正解位置と比べたときの誤差の中央値。谷が0より右にあれば、推定はその秒数ほど遅れている。比べる相手が正解経路の時間外になる秒は除く。主結果は Δ=0。"
           series={[
             { label: "mean", color: BLUE, points: delay.map((d) => [d.delta, d.mean]) },
             { label: "est", color: ORANGE, points: delay.map((d) => [d.delta, d.est]) },
           ]}
         />
-        <GroupChart box title="視野の数ごとの誤差（mean）" xLabel="正解位置を視野に入れているセンサの数" yLabel="誤差 [m]" groups={byCover} />
+        <GroupChart
+          box
+          title="視野の数ごとの誤差（mean）"
+          xLabel="正解位置を視野に入れているセンサの数"
+          yLabel="誤差 [m]"
+          groups={byCover}
+          caption="正解位置を視野に入れているセンサの数で秒を分けた、誤差の分布。箱の下端が25%点、太線が中央値、上端が75%点、ひげが最小と最大。数字はその区分の秒数。"
+        />
       </div>
       <Table
         head={["視野の数", "秒数", "中央値[m]", "90%点[m]"]}

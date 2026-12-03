@@ -126,9 +126,23 @@
   text-align: left;
 }
 
+/* 混同行列の色分け: 正解の見出し、推定の見出し、一致する対角線 */
+.table .truthHead {
+  background: #dbeafe;
+}
+
+.table .estHead {
+  background: #fce4ec;
+}
+
+.table .diagonal {
+  background: #ffe8cc;
+}
+
 /* 表の中の長い説明文は、左寄せで折り返す */
 .explain {
-  width: 420px;
+  min-width: 220px;
+  max-width: 420px;
   white-space: normal;
   text-align: left;
 }

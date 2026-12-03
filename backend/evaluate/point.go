@@ -47,7 +47,7 @@ type DelayPoint struct {
 }
 
 const (
-	delayMaxSec  = 3.0
+	delayMaxSec  = 5.0
 	delayStepSec = 0.5
 )
 
