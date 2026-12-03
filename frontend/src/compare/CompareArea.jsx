@@ -77,7 +77,7 @@ export default function CompareArea({ startSec }) {
       {message && <div className={styles.message}>{message}</div>}
 
       {reports.length > 0 && (
-        <>
+        <div className={styles.results}>
           <label className={styles.field}>
             表示する結果
             <select value={shown} onChange={(e) => setShown(Number(e.target.value))}>
@@ -89,7 +89,7 @@ export default function CompareArea({ startSec }) {
             </select>
           </label>
           <Report report={reports[shown]} />
-        </>
+        </div>
       )}
     </div>
   );

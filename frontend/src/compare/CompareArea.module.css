@@ -87,6 +87,10 @@
   margin: 8px 0;
 }
 
+.results {
+  margin-top: 20px;
+}
+
 .section {
   margin-top: 16px;
 }
@@ -119,6 +123,13 @@
 }
 
 .table th:first-child {
+  text-align: left;
+}
+
+/* 表の中の長い説明文は、左寄せで折り返す */
+.explain {
+  width: 420px;
+  white-space: normal;
   text-align: left;
 }
 
