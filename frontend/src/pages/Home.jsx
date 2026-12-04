@@ -15,6 +15,7 @@ import useRangeFrames from "../estimate/useRangeFrames";
 import CompareArea from "../compare/CompareArea";
 
 const SENSOR_IDS = ["A1", "A2", "A3"];
+const TRUTH_COLOR = [0, 0, 255]; // 経路比較の正解経路の色（青）
 
 // 経路表示モードのときはノードとグラフを専用の位置（routeTop, routeLeft）に置く
 const placeOf = (item, routeMode) =>
@@ -93,7 +94,11 @@ export default function Home() {
   // 設定エリアで「設定を適用」またはテンプレ選択が実行されたときに反映される設定
   const [appliedSettings, setAppliedSettings] = useState(loadSettings);
   const { year, month, day, hour, minute, second } = appliedSettings.startDateTime;
-  const { realtime, timeRangeSeconds, routeMode, sensorRangeVisible, positionVisible, pathVisible } = appliedSettings;
+  const { realtime, timeRangeSeconds, sensorRangeVisible, positionVisible, pathVisible } = appliedSettings;
+  // 経路比較エリアがフィールドに表示する経路（compareSpan の値）。表示しないときは null
+  const [compareRoute, setCompareRoute] = useState(null);
+  // 比較の経路は座標が合う経路表示モードの地図に重ねる
+  const routeMode = appliedSettings.routeMode || compareRoute !== null;
   const pastFromSec = new Date(year, month - 1, day, hour, minute, second).getTime() / 1000;
   // リアルタイムモードで時計の進みに合わせて更新する現在時刻（ミリ秒）
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -105,8 +110,9 @@ export default function Home() {
   const [rangeTs, setRangeTs] = useState(null);
   // 範囲経路計算を終えた範囲 { from, to }（UNIX秒）。経路表示がONのときだけ、その範囲の推定結果を取得する
   const [calcRange, setCalcRange] = useState(null);
-  const routeRange = routeMode && pathVisible ? calcRange : null;
-  const routeFrames = useRangeFrames(routeRange);
+  // 比較の経路を表示している間は、色が混ざらないように範囲経路計算の経路を隠す
+  const routeRange = routeMode && pathVisible && !compareRoute ? calcRange : null;
+  const routeSeconds = useRangeFrames(routeRange);
   // 位置表示がONのときの推定結果。地図に重ねるのは座標が地図の0〜100%と一致する経路表示モードだけ
   const frame = useEstimateFrame({ enabled: positionVisible, realtime, pastFromSec, edgeSec: toSec, rangeTs });
   // ノード→センサ→[[UNIX秒, 値(0〜255)], ...]
@@ -253,7 +259,13 @@ export default function Home() {
         </span>
 
         {routeMode && <MapGrid />}
-        {routeRange && <RouteLayer frames={routeFrames} from={routeRange.from} to={routeRange.to} />}
+        {routeRange && <RouteLayer seconds={routeSeconds} from={routeRange.from} to={routeRange.to} />}
+        {compareRoute && (
+          <>
+            <RouteLayer seconds={compareRoute.truth} from={compareRoute.from} to={compareRoute.to} color={TRUTH_COLOR} />
+            <RouteLayer seconds={compareRoute.est} from={compareRoute.from} to={compareRoute.to} />
+          </>
+        )}
         {routeMode && positionVisible && <EstimateLayer frame={frame} />}
 
         {sensorRangeVisible && (
@@ -297,7 +309,7 @@ export default function Home() {
       </div>
 
 
-      <CompareArea startSec={pastFromSec} />
+      <CompareArea startSec={pastFromSec} onRoute={setCompareRoute} />
 
       <ConfigPanel onNodeSpacing={setNodeSpacing} />
 

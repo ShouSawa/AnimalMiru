@@ -1,14 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import styles from "./CompareArea.module.css";
 import TrialForm from "./TrialForm";
 import Report from "./Report";
 import useTrials from "./useTrials";
+import compareSpan from "./span";
 import { postEvaluation } from "./api";
 import { fetchRoutes } from "../correctRoute/routeApi";
 import { fetchConfigs } from "../estimate/configApi";
 
-// 正解経路と推定経路の比較。試行を登録して計算し、試行ごとと config_id ごとのまとめを表示する
-export default function CompareArea({ startSec }) {
+const formatDateTime = (sec) => new Date(sec * 1000).toLocaleString("ja-JP");
+
+// 正解経路と推定経路の比較。試行を登録して計算し、試行ごとと config_id ごとのまとめを表示する。
+// onRoute: フィールドに表示する比較範囲と経路（compareSpan の値）を伝える。表示しないときは null
+export default function CompareArea({ startSec, onRoute }) {
   const [routes, setRoutes] = useState([]);
   const [configs, setConfigs] = useState([]);
   const [trials, setTrials] = useTrials();
@@ -17,6 +21,12 @@ export default function CompareArea({ startSec }) {
   const [shown, setShown] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [routeVisible, setRouteVisible] = useState(true);
+  const span = useMemo(() => compareSpan(reports[shown]), [reports, shown]);
+
+  useEffect(() => {
+    onRoute(routeVisible ? span : null);
+  }, [onRoute, routeVisible, span]);
 
   const reload = useCallback(() => {
     Promise.all([fetchRoutes(), fetchConfigs()])
@@ -35,7 +45,9 @@ export default function CompareArea({ startSec }) {
     try {
       const result = await postEvaluation(trials);
       setReports([...result.pooled, ...result.trials]);
-      setShown(0);
+      // 経路をすぐフィールドに表示できるよう、まとめではなく最初の試行を選ぶ
+      setShown(result.pooled.length);
+      setRouteVisible(true);
       setMessage("");
     } catch (err) {
       setMessage(`計算できませんでした: ${err.message}`);
@@ -78,16 +90,28 @@ export default function CompareArea({ startSec }) {
 
       {reports.length > 0 && (
         <div className={styles.results}>
-          <label className={styles.field}>
-            表示する結果
-            <select value={shown} onChange={(e) => setShown(Number(e.target.value))}>
-              {reports.map((r, i) => (
-                <option key={i} value={i}>
-                  {r.title}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className={styles.form}>
+            <label className={styles.field}>
+              表示する結果
+              <select value={shown} onChange={(e) => setShown(Number(e.target.value))}>
+                {reports.map((r, i) => (
+                  <option key={i} value={i}>
+                    {r.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {span && (
+              <>
+                <span>比較開始：{formatDateTime(span.from)}</span>
+                <span>比較終了：{formatDateTime(span.to)}</span>
+                <label>
+                  <input type="checkbox" checked={routeVisible} onChange={(e) => setRouteVisible(e.target.checked)} />
+                  フィールドに経路を表示（青：正解／マゼンタ：推定）
+                </label>
+              </>
+            )}
+          </div>
           <Report report={reports[shown]} />
         </div>
       )}
