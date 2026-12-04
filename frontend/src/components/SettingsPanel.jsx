@@ -10,11 +10,12 @@ import {
 } from "./sensorSettings";
 import ClockPicker from "./ClockPicker";
 import CalendarPicker from "./CalendarPicker";
+import TimeSlider from "./TimeSlider";
+import { formatTime } from "./formatTime";
 import { exportSensorCsv } from "./sensorCsv";
 import { recalcRange } from "../estimate/api";
 
 const pad2 = (v) => String(v).padStart(2, "0");
-const formatTime = (sec) => new Date(sec * 1000).toLocaleTimeString("ja-JP", { hour12: false });
 const toUnixSec = ({ year, month, day, hour, minute, second }) =>
   new Date(year, month - 1, day, hour, minute, second).getTime() / 1000;
 const toDateTime = (sec) => {
@@ -66,7 +67,8 @@ function ToggleSection({ title, checked, onChange }) {
 // estimateTs: 地図に表示中の推定位置の時刻（UNIX秒）。反応がなく表示するものがなければ null
 // onRangeTs: 範囲経路計算のスライダー位置（UNIX秒）を伝える。計算済みの範囲がないときは null
 // onRange: 範囲経路計算を終えた範囲 { from, to }（UNIX秒）を伝える。計算済みの範囲がないときは null
-export default function SettingsPanel({ onApply, onRangeTs, onRange, estimateTs }) {
+// onRangeCalc: 範囲経路計算ボタンの計算が成功したことを伝える
+export default function SettingsPanel({ onApply, onRangeTs, onRange, onRangeCalc, estimateTs }) {
   const [draft, setDraft] = useState(loadSettings);
   const [applied, setApplied] = useState(loadSettings);
   const [templateNames, setTemplateNames] = useState([]);
@@ -153,7 +155,7 @@ export default function SettingsPanel({ onApply, onRangeTs, onRange, estimateTs 
     applySettings({ ...applied, startDateTime: draft.startDateTime, timeRangeSeconds: draft.timeRangeSeconds });
   };
 
-  // 表示開始時間から表示終了時間までを1秒ごとに計算し、結果が地図に見えるよう位置表示をONにする
+  // 表示開始時間から表示終了時間までを1秒ごとに計算し、結果が地図に見えるよう位置表示と経路表示をONにする
   const handleRangeCalc = async () => {
     setCalculating(true);
     setRangeMessage("");
@@ -163,10 +165,12 @@ export default function SettingsPanel({ onApply, onRangeTs, onRange, estimateTs 
         startDateTime: draft.startDateTime,
         timeRangeSeconds: draft.timeRangeSeconds,
         positionVisible: true,
+        pathVisible: true,
         routeMode: true,
       });
       setCalculated({ from: startSec, to: endSec });
       setSliderTs(startSec);
+      onRangeCalc();
     } catch (err) {
       console.error("範囲経路計算失敗:", err);
       setRangeMessage("範囲経路計算に失敗しました");
@@ -442,20 +446,7 @@ export default function SettingsPanel({ onApply, onRangeTs, onRange, estimateTs 
       )}
 
       {/* 設定エリアの端から端まで使う。範囲が広いほど1秒あたりの幅が狭くなる */}
-      {rangeReady && (
-        <div className={styles.sliderRow}>
-          <input
-            type="range"
-            className={styles.slider}
-            min={startSec}
-            max={endSec - 1}
-            step={1}
-            value={sliderTs}
-            onChange={(e) => setSliderTs(Number(e.target.value))}
-          />
-          <span className={styles.sliderTime}>{formatTime(sliderTs)}</span>
-        </div>
-      )}
+      {rangeReady && <TimeSlider from={startSec} to={endSec} value={sliderTs} onChange={setSliderTs} />}
 
       <div className={styles.templateSection}>
         <input

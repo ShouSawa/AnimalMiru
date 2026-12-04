@@ -5,6 +5,7 @@ import Report from "./Report";
 import useTrials from "./useTrials";
 import compareSpan from "./span";
 import { DEFAULT_METHOD } from "./methods";
+import TimeSlider from "../components/TimeSlider";
 import { postEvaluation } from "./api";
 import { fetchRoutes } from "../correctRoute/routeApi";
 import { fetchConfigs } from "../estimate/configApi";
@@ -12,8 +13,10 @@ import { fetchConfigs } from "../estimate/configApi";
 const formatDateTime = (sec) => new Date(sec * 1000).toLocaleString("ja-JP");
 
 // 正解経路と推定経路の比較。試行を登録して計算し、試行ごとと config_id ごとのまとめを表示する。
-// onRoute: フィールドに表示する比較範囲と経路（compareSpan の値）を伝える。表示しないときは null
-export default function CompareArea({ startSec, onRoute }) {
+// onRoute: フィールドに表示する比較範囲と経路（compareSpan の値）に、バーの秒の推定位置 point を加えて伝える。
+// 推定が無い秒の point は undefined。表示しないときは null。
+// routeVisible は「フィールドに経路を表示」のON/OFFで、変えるときは onRouteVisible に伝える
+export default function CompareArea({ startSec, routeVisible, onRouteVisible, onRoute }) {
   const [routes, setRoutes] = useState([]);
   const [configs, setConfigs] = useState([]);
   const [trials, setTrials] = useTrials();
@@ -22,14 +25,17 @@ export default function CompareArea({ startSec, onRoute }) {
   const [shown, setShown] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [routeVisible, setRouteVisible] = useState(true);
   // フィールドに推定位置を表示する手法
   const [method, setMethod] = useState(DEFAULT_METHOD);
   const span = useMemo(() => compareSpan(reports[shown], method), [reports, shown, method]);
 
+  const [sliderTs, setSliderTs] = useState(0);
+  // 表示する結果を切り替えても、バーの位置は比較範囲の中に収める
+  const ts = span && Math.min(Math.max(sliderTs, span.from), span.to - 1);
+
   useEffect(() => {
-    onRoute(routeVisible ? span : null);
-  }, [onRoute, routeVisible, span]);
+    onRoute(routeVisible && span ? { ...span, point: span.est.find((s) => s.ts === ts) } : null);
+  }, [onRoute, routeVisible, span, ts]);
 
   const reload = useCallback(() => {
     Promise.all([fetchRoutes(), fetchConfigs()])
@@ -50,7 +56,8 @@ export default function CompareArea({ startSec, onRoute }) {
       setReports([...result.pooled, ...result.trials]);
       // 経路をすぐフィールドに表示できるよう、まとめではなく最初の試行を選ぶ
       setShown(result.pooled.length);
-      setRouteVisible(true);
+      onRouteVisible(true);
+      setSliderTs(0);
       setMessage("");
     } catch (err) {
       setMessage(`計算できませんでした: ${err.message}`);
@@ -86,9 +93,12 @@ export default function CompareArea({ startSec, onRoute }) {
         ))}
       </ul>
 
-      <button className={styles.button} disabled={busy || !trials.length} onClick={compare}>
-        比較を計算
-      </button>
+      <div className={styles.actions}>
+        <button className={styles.button} disabled={busy || !trials.length} onClick={compare}>
+          比較を計算
+        </button>
+        {span && <TimeSlider from={span.from} to={span.to} value={ts} onChange={setSliderTs} />}
+      </div>
       {message && <div className={styles.message}>{message}</div>}
 
       {reports.length > 0 && (
@@ -109,7 +119,7 @@ export default function CompareArea({ startSec, onRoute }) {
                 <span>比較開始：{formatDateTime(span.from)}</span>
                 <span>比較終了：{formatDateTime(span.to)}</span>
                 <label>
-                  <input type="checkbox" checked={routeVisible} onChange={(e) => setRouteVisible(e.target.checked)} />
+                  <input type="checkbox" checked={routeVisible} onChange={(e) => onRouteVisible(e.target.checked)} />
                   フィールドに経路を表示（青：正解／マゼンタ：{method}）
                 </label>
               </>

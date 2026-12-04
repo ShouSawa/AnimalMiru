@@ -11,6 +11,7 @@ import EstimateLayer from "../estimate/EstimateLayer";
 import ConfigPanel from "../estimate/ConfigPanel";
 import useEstimateFrame from "../estimate/useEstimateFrame";
 import RouteLayer from "../estimate/RouteLayer";
+import PointLayer from "../estimate/PointLayer";
 import useRangeFrames from "../estimate/useRangeFrames";
 import CompareArea from "../compare/CompareArea";
 
@@ -97,6 +98,8 @@ export default function Home() {
   const { realtime, timeRangeSeconds, sensorRangeVisible, positionVisible, pathVisible } = appliedSettings;
   // 経路比較エリアがフィールドに表示する経路（compareSpan の値）。表示しないときは null
   const [compareRoute, setCompareRoute] = useState(null);
+  // 経路比較エリアの「フィールドに経路を表示」。範囲経路計算をしたらOFFにして、範囲の経路に切り替える
+  const [compareVisible, setCompareVisible] = useState(true);
   // 比較の経路は座標が合う経路表示モードの地図に重ねる
   const routeMode = appliedSettings.routeMode || compareRoute !== null;
   const pastFromSec = new Date(year, month - 1, day, hour, minute, second).getTime() / 1000;
@@ -247,7 +250,13 @@ export default function Home() {
     <div className={styles.page}>
       <h2>テストフィールド - 行動経路表示</h2>
 
-      <SettingsPanel onApply={setAppliedSettings} onRangeTs={setRangeTs} onRange={setCalcRange} estimateTs={frame?.ts ?? null} />
+      <SettingsPanel
+        onApply={setAppliedSettings}
+        onRangeTs={setRangeTs}
+        onRange={setCalcRange}
+        onRangeCalc={() => setCompareVisible(false)}
+        estimateTs={frame?.ts ?? null}
+      />
 
       {/* 地図エリア：後からLeafletに差し替える四角いプレースホルダー（狭い画面では横スクロール） */}
       <div className={`${styles.mapScroll} ${routeMode ? styles.mapScrollRoute : ""}`}>
@@ -264,9 +273,11 @@ export default function Home() {
           <>
             <RouteLayer seconds={compareRoute.truth} from={compareRoute.from} to={compareRoute.to} color={TRUTH_COLOR} />
             <RouteLayer seconds={compareRoute.est} from={compareRoute.from} to={compareRoute.to} />
+            {compareRoute.point && <PointLayer x={compareRoute.point.x} y={compareRoute.point.y} />}
           </>
         )}
-        {routeMode && positionVisible && <EstimateLayer frame={frame} />}
+        {/* 比較の経路を表示している間は、赤い点が2つにならないように位置表示を隠す */}
+        {routeMode && positionVisible && !compareRoute && <EstimateLayer frame={frame} />}
 
         {sensorRangeVisible && (
           <SensorRanges
@@ -309,7 +320,12 @@ export default function Home() {
       </div>
 
 
-      <CompareArea startSec={pastFromSec} onRoute={setCompareRoute} />
+      <CompareArea
+        startSec={pastFromSec}
+        routeVisible={compareVisible}
+        onRouteVisible={setCompareVisible}
+        onRoute={setCompareRoute}
+      />
 
       <ConfigPanel onNodeSpacing={setNodeSpacing} />
 

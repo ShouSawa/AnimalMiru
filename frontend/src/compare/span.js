@@ -6,7 +6,11 @@ import { METHODS } from "./methods";
 export default function compareSpan(report, method) {
   const rows = report?.rows?.filter((r) => r.inside) ?? [];
   if (!rows.length) return null;
-  const toSeconds = (list, positionOf) => list.map((r) => ({ ts: r.ts, cell: cellIndexAt(...positionOf(r)) }));
+  const toSeconds = (list, positionOf) =>
+    list.map((r) => {
+      const [x, y] = positionOf(r);
+      return { ts: r.ts, x, y, cell: cellIndexAt(x, y) };
+    });
   return {
     from: rows[0].ts,
     to: rows.at(-1).ts + 1,

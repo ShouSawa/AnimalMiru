@@ -68,6 +68,17 @@
   color: #2d6a4f;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 右に並ぶバーが幅いっぱいに広がっても、ボタンは縮めない */
+.actions .button {
+  flex-shrink: 0;
+}
+
 .trials {
   margin: 10px 0;
   padding: 0;
