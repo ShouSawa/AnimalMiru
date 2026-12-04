@@ -4,27 +4,22 @@ import LineChart from "./LineChart";
 import GroupChart from "./GroupChart";
 import { niceMax } from "./scale";
 import { num, percent } from "./format";
+import { METHODS } from "./methods";
 
 const BLUE = "#2a78d6"; // 事後平均（mean）
 const ORANGE = "#eb6834"; // 最大点（est）
 const CDF_STEP_M = 0.25; // サーバーの累積分布の横軸の刻み
 
-const METHOD_NOTES = {
-  "提案（mean）": "格子ベイズフィルタの確率地図で、全セルの位置を確率で重み付けした平均。",
-  "提案（est）": "同じ確率地図で、確率が最大のセル。",
-  中心と答える: "センサを使わず、常に中心 (0, 0) と答える。何も推定しない場合の基準。",
-  視野の重心: "各センサの視野の重心を反応の強さで重み付けした点。確率も過去の秒も使わない。",
-  "予測なし（mean）": "過去の秒を使わず、その秒の反応だけで求めた確率の平均位置。予測の効果を見る。",
-  "予測なし（est）": "過去の秒を使わず、その秒の反応だけで求めた確率が最大のセル。",
-};
-
 // E(Δ) が最小になる Δ
 const bestDelta = (delay, key) =>
   delay.reduce((best, d) => (d[key] !== null && (best === null || d[key] < best[key]) ? d : best), null)?.delta ?? null;
 
-// 手法の比較、偏り、時刻ずれ、視野の数ごとの誤差（A1〜A7とベースライン）
-export default function PointSection({ report }) {
+// 手法の比較、偏り、時刻ずれ、視野の数ごとの誤差（A1〜A7とベースライン）。
+// method はフィールドに推定位置を表示する手法で、「適用」のチェックで onMethod に伝える
+export default function PointSection({ report, method, onMethod }) {
   const { methods, bias, delay, by_cover: byCover } = report;
+  // フィールドに経路を表示できるのは、1秒1行の表がある1試行の結果だけ
+  const selectable = Boolean(report.rows);
   const cdf = (method, key, color, label) => ({
     label,
     color,
@@ -36,9 +31,13 @@ export default function PointSection({ report }) {
     <div className={styles.section}>
       <div className={styles.heading}>手法の比較（点の誤差）</div>
       <Table
-        head={["手法", "中央値[m]", "平均[m]", "RMSE[m]", "90%点[m]", "最大[m]", "平均IG[bit]", "区画正解率", "隣まで許す", "κ", "説明"]}
+        head={["手法", ...(selectable ? ["適用"] : []), "中央値[m]", "平均[m]", "RMSE[m]", "90%点[m]", "最大[m]", "平均IG[bit]", "区画正解率", "隣まで許す", "κ", "説明"]}
         rows={methods.map((m) => [
           m.name,
+          // 常にどれか1つだけがチェックされる
+          ...(selectable
+            ? [<input type="checkbox" aria-label={`${m.name}を適用`} checked={m.name === method} onChange={() => onMethod(m.name)} />]
+            : []),
           num(m.error.median),
           num(m.error.mean),
           num(m.error.rmse),
@@ -48,7 +47,7 @@ export default function PointSection({ report }) {
           percent(m.zone.accuracy),
           percent(m.zone.adjacent),
           num(m.zone.kappa),
-          <div className={styles.explain}>{METHOD_NOTES[m.name]}</div>,
+          <div className={styles.explain}>{METHODS[m.name].note}</div>,
         ])}
       />
 

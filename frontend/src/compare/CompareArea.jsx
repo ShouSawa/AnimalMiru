@@ -4,6 +4,7 @@ import TrialForm from "./TrialForm";
 import Report from "./Report";
 import useTrials from "./useTrials";
 import compareSpan from "./span";
+import { DEFAULT_METHOD } from "./methods";
 import { postEvaluation } from "./api";
 import { fetchRoutes } from "../correctRoute/routeApi";
 import { fetchConfigs } from "../estimate/configApi";
@@ -22,7 +23,9 @@ export default function CompareArea({ startSec, onRoute }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [routeVisible, setRouteVisible] = useState(true);
-  const span = useMemo(() => compareSpan(reports[shown]), [reports, shown]);
+  // フィールドに推定位置を表示する手法
+  const [method, setMethod] = useState(DEFAULT_METHOD);
+  const span = useMemo(() => compareSpan(reports[shown], method), [reports, shown, method]);
 
   useEffect(() => {
     onRoute(routeVisible ? span : null);
@@ -107,12 +110,12 @@ export default function CompareArea({ startSec, onRoute }) {
                 <span>比較終了：{formatDateTime(span.to)}</span>
                 <label>
                   <input type="checkbox" checked={routeVisible} onChange={(e) => setRouteVisible(e.target.checked)} />
-                  フィールドに経路を表示（青：正解／マゼンタ：推定）
+                  フィールドに経路を表示（青：正解／マゼンタ：{method}）
                 </label>
               </>
             )}
           </div>
-          <Report report={reports[shown]} />
+          <Report report={reports[shown]} method={method} onMethod={setMethod} />
         </div>
       )}
     </div>

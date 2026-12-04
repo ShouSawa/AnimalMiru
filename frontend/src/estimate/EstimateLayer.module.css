@@ -11,7 +11,20 @@
   image-rendering: pixelated;
 }
 
-.est {
+.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.line line {
+  stroke-width: 2px;
+  /* viewBox を地図の大きさに引き伸ばしても、線の太さは変えない */
+  vector-effect: non-scaling-stroke;
+}
+
+.point {
   position: absolute;
   width: 12px;
   height: 12px;

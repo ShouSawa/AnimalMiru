@@ -71,6 +71,7 @@ export default function SettingsPanel({ onApply, onRangeTs, onRange, estimateTs 
   const [applied, setApplied] = useState(loadSettings);
   const [templateNames, setTemplateNames] = useState([]);
   const [templateName, setTemplateName] = useState("");
+  const [selectedTemplate, setSelectedTemplate] = useState("");
   const [templateMessage, setTemplateMessage] = useState("");
   // カレンダー・時計で色付けする、データが存在する日付
   const [dataDates, setDataDates] = useState([]);
@@ -219,6 +220,7 @@ export default function SettingsPanel({ onApply, onRangeTs, onRange, estimateTs 
     const name = e.target.value;
     e.target.value = "";
     if (name === "") return;
+    setSelectedTemplate(name);
     setTemplateMessage("");
     try {
       const res = await fetch(`/api/templates?name=${encodeURIComponent(name)}`);
@@ -234,6 +236,7 @@ export default function SettingsPanel({ onApply, onRangeTs, onRange, estimateTs 
       });
     } catch (err) {
       console.error("テンプレ読み込み失敗:", err);
+      setSelectedTemplate("");
       setTemplateMessage("テンプレの読み込みに失敗しました");
     }
   };
@@ -479,7 +482,8 @@ export default function SettingsPanel({ onApply, onRangeTs, onRange, estimateTs 
             </option>
           ))}
         </select>
-        {templateMessage && <div className={styles.csvMessage}>{templateMessage}</div>}
+        {selectedTemplate && <span>選択中：{selectedTemplate}</span>}
+        {templateMessage &&<div className={styles.csvMessage}>{templateMessage}</div>}
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { saveRows } from "./download";
 import { num, percent } from "./format";
 
 // 1試行、または config_id ごとのまとめの結果
-export default function Report({ report }) {
+export default function Report({ report, method, onMethod }) {
   return (
     <>
       <div className={styles.section}>
@@ -27,7 +27,7 @@ export default function Report({ report }) {
           </button>
         )}
       </div>
-      <PointSection report={report} />
+      <PointSection report={report} method={method} onMethod={onMethod} />
       <ProbSection report={report} />
       <PracticalSection report={report} />
     </>

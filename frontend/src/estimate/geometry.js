@@ -11,9 +11,3 @@ export const cellIndexAt = (x, y) => {
   const toCell = (m) => Math.min(Math.max(Math.floor((m + FIELD_SIZE_M / 2) / CELL), 0), NX - 1);
   return toCell(y) * NX + toCell(x);
 };
-
-// 存在確率が最大のセル番号（同値なら全て）。全セルが0なら空
-export const maxCells = (q) => {
-  const max = Math.max(...q);
-  return max === 0 ? [] : q.flatMap((v, i) => (v === max ? [i] : []));
-};
