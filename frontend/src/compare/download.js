@@ -1,8 +1,8 @@
 import { downloadCsv } from "../components/sensorCsv";
 
-// 1秒1行の評価表をCSVで保存する（1列目はタイトル。値の無い欄は空にする）
+// 1秒1行の評価表をCSVで保存する（1列目はタイトル。値の無い欄は空にする。確率地図は出力しない）
 export function saveRows(title, rows) {
-  const keys = Object.keys(rows[0]);
+  const keys = Object.keys(rows[0]).filter((k) => !k.endsWith("map_q"));
   const quoted = `"${title.replaceAll('"', '""')}"`;
   const lines = rows.map((row) => [quoted, ...keys.map((k) => row[k] ?? "")].join(","));
   downloadCsv([["title", ...keys].join(","), ...lines].join("\r\n") + "\r\n", `${title}_seconds.csv`);

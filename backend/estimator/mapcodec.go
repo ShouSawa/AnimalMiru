@@ -10,8 +10,8 @@ import (
 	"math"
 )
 
-// EncodeMap は信念を q_i = round(255·bel_i/max) の uint8 配列にして zlib 圧縮する
-func EncodeMap(bel []float64) ([]byte, error) {
+// QuantizeMap は信念を q_i = round(255·bel_i/max) の uint8 配列にする
+func QuantizeMap(bel []float64) ([]uint8, error) {
 	maxBel := 0.0
 	for _, b := range bel {
 		maxBel = max(maxBel, b)
@@ -23,6 +23,15 @@ func EncodeMap(bel []float64) ([]byte, error) {
 	q := make([]byte, len(bel))
 	for i, b := range bel {
 		q[i] = byte(math.Round(255 * b / maxBel))
+	}
+	return q, nil
+}
+
+// EncodeMap は信念を QuantizeMap の配列にして zlib 圧縮する
+func EncodeMap(bel []float64) ([]byte, error) {
+	q, err := QuantizeMap(bel)
+	if err != nil {
+		return nil, err
 	}
 
 	var buf bytes.Buffer

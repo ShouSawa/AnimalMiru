@@ -32,6 +32,20 @@ func RowRange(t Trial, way [][3]int, p estimator.Params) (time.Time, time.Time) 
 	return samples.QueryRange(start, end)
 }
 
+// mapQ は信念を地図表示用の 0〜255 の配列にする（確率がすべて0なら nil）．
+// []uint8 だとJSONがbase64になるので []int にする
+func mapQ(bel []float64) []int {
+	q, err := estimator.QuantizeMap(bel)
+	if err != nil {
+		return nil
+	}
+	values := make([]int, len(q))
+	for i, v := range q {
+		values[i] = int(v)
+	}
+	return values
+}
+
 // replay は範囲経路計算と同じく，少し前から一様な信念で1秒ずつ進めて評価表を作る
 func replay(in Input) run {
 	exp := estimator.Expected(in.Grid, in.Params)
@@ -77,6 +91,7 @@ func replay(in Input) run {
 				s.ErrEst = Num(math.Hypot(sum.EstX-truth.X, sum.EstY-truth.Y))
 				s.ErrMean = Num(math.Hypot(sum.MeanX-truth.X, sum.MeanY-truth.Y))
 				addProbability(&s, in.Grid, bel, noPred)
+				s.MapQ, s.NpMapQ = mapQ(bel), mapQ(noPred)
 			}
 		}
 		r.secs = append(r.secs, s)

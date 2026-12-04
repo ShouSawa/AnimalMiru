@@ -11,7 +11,6 @@ import EstimateLayer from "../estimate/EstimateLayer";
 import ConfigPanel from "../estimate/ConfigPanel";
 import useEstimateFrame from "../estimate/useEstimateFrame";
 import RouteLayer from "../estimate/RouteLayer";
-import PointLayer from "../estimate/PointLayer";
 import useRangeFrames from "../estimate/useRangeFrames";
 import CompareArea from "../compare/CompareArea";
 
@@ -273,11 +272,19 @@ export default function Home() {
           <>
             <RouteLayer seconds={compareRoute.truth} from={compareRoute.from} to={compareRoute.to} color={TRUTH_COLOR} />
             <RouteLayer seconds={compareRoute.est} from={compareRoute.from} to={compareRoute.to} />
-            {compareRoute.point && <PointLayer x={compareRoute.point.x} y={compareRoute.point.y} />}
+            {compareRoute.point && (
+              <EstimateLayer mapQ={compareRoute.point.mapQ} point={compareRoute.point} circle={compareRoute.point.circle} />
+            )}
           </>
         )}
         {/* 比較の経路を表示している間は、赤い点が2つにならないように位置表示を隠す */}
-        {routeMode && positionVisible && !compareRoute && <EstimateLayer frame={frame} />}
+        {routeMode && positionVisible && !compareRoute && (
+          <EstimateLayer
+            mapQ={frame?.map_q}
+            point={frame && { x: frame.mean_x, y: frame.mean_y }}
+            circle={frame && { x: frame.est_x, y: frame.est_y, radius: frame.radius90 }}
+          />
+        )}
 
         {sensorRangeVisible && (
           <SensorRanges

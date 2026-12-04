@@ -37,6 +37,9 @@ type Second struct {
 	NpMeanY   Num `json:"nopred_mean_y"`
 	NpIG      Num `json:"nopred_ig"`
 	NpZone    int `json:"nopred_zone"`
+	// 確率地図（0〜255）．正解区間内で推定がある秒だけに入れる
+	MapQ   []int `json:"map_q,omitempty"`
+	NpMapQ []int `json:"nopred_map_q,omitempty"`
 
 	uniform float64 // 一様な信念での正解から1m以内の確率
 }
