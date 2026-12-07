@@ -15,8 +15,9 @@ const formatDateTime = (sec) => new Date(sec * 1000).toLocaleString("ja-JP");
 // 正解経路と推定経路の比較。試行を登録して計算し、試行ごとと config_id ごとのまとめを表示する。
 // onRoute: フィールドに表示する比較範囲と経路（compareSpan の値）に、バーの秒の推定位置 point を加えて伝える。
 // 推定が無い秒の point は undefined。表示しないときは null。
-// routeVisible は「フィールドに経路を表示」のON/OFFで、変えるときは onRouteVisible に伝える
-export default function CompareArea({ startSec, routeVisible, onRouteVisible, onRoute }) {
+// routeVisible は「フィールドに経路を表示」のON/OFFで、変えるときは onRouteVisible に伝える。
+// onShowSpan: 計算したときと表示する結果を変えたときに、比較範囲 from, to（UNIX秒）を伝える
+export default function CompareArea({ startSec, routeVisible, onRouteVisible, onRoute, onShowSpan }) {
   const [routes, setRoutes] = useState([]);
   const [configs, setConfigs] = useState([]);
   const [trials, setTrials] = useTrials();
@@ -48,14 +49,22 @@ export default function CompareArea({ startSec, routeVisible, onRouteVisible, on
 
   useEffect(reload, [reload]);
 
+  // list の i 番目の結果を表示する。まとめの結果には比較範囲がないので、範囲は伝えない
+  const showReport = (list, i) => {
+    setShown(i);
+    const next = compareSpan(list[i], method);
+    if (next) onShowSpan(next.from, next.to);
+  };
+
   const compare = async () => {
     setBusy(true);
     setMessage("計算中…");
     try {
       const result = await postEvaluation(trials);
-      setReports([...result.pooled, ...result.trials]);
+      const list = [...result.pooled, ...result.trials];
+      setReports(list);
       // 経路をすぐフィールドに表示できるよう、まとめではなく最初の試行を選ぶ
-      setShown(result.pooled.length);
+      showReport(list, result.pooled.length);
       onRouteVisible(true);
       setSliderTs(0);
       setMessage("");
@@ -79,19 +88,22 @@ export default function CompareArea({ startSec, routeVisible, onRouteVisible, on
         onAdd={(trial) => setTrials((prev) => [...prev, trial])}
       />
 
-      <ul className={styles.trials}>
-        {trials.map((t, i) => (
-          <li key={i}>
-            <span>
-              <b>{t.title}</b>：経路 {routeTitle(t.route_id)} ／ config_id {t.config_id} ／ 開始{" "}
-              {new Date(t.start * 1000).toLocaleString("ja-JP")} ／ 余白 {t.margin_sec}秒
-            </span>
-            <button className={styles.subButton} onClick={() => setTrials((prev) => prev.filter((_, j) => j !== i))}>
-              削除
-            </button>
-          </li>
-        ))}
-      </ul>
+      <details className={styles.trials}>
+        <summary>追加した試行（{trials.length}件）</summary>
+        <ul>
+          {trials.map((t, i) => (
+            <li key={i}>
+              <span>
+                <b>{t.title}</b>：経路 {routeTitle(t.route_id)} ／ config_id {t.config_id} ／ 開始{" "}
+                {formatDateTime(t.start)} ／ 余白 {t.margin_sec}秒
+              </span>
+              <button className={styles.subButton} onClick={() => setTrials((prev) => prev.filter((_, j) => j !== i))}>
+                削除
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       <div className={styles.actions}>
         <button className={styles.button} disabled={busy || !trials.length} onClick={compare}>
@@ -106,7 +118,7 @@ export default function CompareArea({ startSec, routeVisible, onRouteVisible, on
           <div className={styles.form}>
             <label className={styles.field}>
               表示する結果
-              <select value={shown} onChange={(e) => setShown(Number(e.target.value))}>
+              <select value={shown} onChange={(e) => showReport(reports, Number(e.target.value))}>
                 {reports.map((r, i) => (
                   <option key={i} value={i}>
                     {r.title}

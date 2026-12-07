@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./Home.module.css";
 import SensorChart from "../components/SensorChart";
 import SettingsPanel from "../components/SettingsPanel";
@@ -95,6 +95,8 @@ export default function Home() {
   const [appliedSettings, setAppliedSettings] = useState(loadSettings);
   const { year, month, day, hour, minute, second } = appliedSettings.startDateTime;
   const { realtime, timeRangeSeconds, sensorRangeVisible, positionVisible, pathVisible } = appliedSettings;
+  // 経路比較エリアの比較範囲を設定エリアに反映するための参照
+  const settingsRef = useRef(null);
   // 経路比較エリアがフィールドに表示する経路（compareSpan の値）。表示しないときは null
   const [compareRoute, setCompareRoute] = useState(null);
   // 経路比較エリアの「フィールドに経路を表示」。範囲経路計算をしたらOFFにして、範囲の経路に切り替える
@@ -250,6 +252,7 @@ export default function Home() {
       <h2>テストフィールド - 行動経路表示</h2>
 
       <SettingsPanel
+        ref={settingsRef}
         onApply={setAppliedSettings}
         onRangeTs={setRangeTs}
         onRange={setCalcRange}
@@ -333,6 +336,7 @@ export default function Home() {
         routeVisible={compareVisible}
         onRouteVisible={setCompareVisible}
         onRoute={setCompareRoute}
+        onShowSpan={(from, to) => settingsRef.current.showSpan(from, to)}
       />
 
       <ConfigPanel onConfig={setConfig} />

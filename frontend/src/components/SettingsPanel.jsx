@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useState } from "react";
 import styles from "./SettingsPanel.module.css";
 import {
   TIME_RANGE_OPTIONS,
@@ -68,7 +68,8 @@ function ToggleSection({ title, checked, onChange }) {
 // onRangeTs: 範囲経路計算のスライダー位置（UNIX秒）を伝える。計算済みの範囲がないときは null
 // onRange: 範囲経路計算を終えた範囲 { from, to }（UNIX秒）を伝える。計算済みの範囲がないときは null
 // onRangeCalc: 範囲経路計算ボタンの計算が成功したことを伝える
-export default function SettingsPanel({ onApply, onRangeTs, onRange, onRangeCalc, estimateTs }) {
+// ref: showSpan(from, to) で、グラフの表示範囲を from から to（UNIX秒）にできる
+export default function SettingsPanel({ ref, onApply, onRangeTs, onRange, onRangeCalc, estimateTs }) {
   const [draft, setDraft] = useState(loadSettings);
   const [applied, setApplied] = useState(loadSettings);
   const [templateNames, setTemplateNames] = useState([]);
@@ -135,6 +136,17 @@ export default function SettingsPanel({ onApply, onRangeTs, onRange, onRangeCalc
     setDraft((prev) => ({ ...prev, ...fields }));
     applySettings({ ...applied, ...fields });
   };
+
+  // useImperativeHandle: 親が ref 経由で呼べる関数を公開する
+  useImperativeHandle(ref, () => ({
+    showSpan: (from, to) =>
+      applyField({
+        realtime: false,
+        chartsVisible: true,
+        startDateTime: toDateTime(from),
+        timeRangeSeconds: to - from,
+      }),
+  }));
 
   const toggleCharts = () => {
     applyField({ chartsVisible: !draft.chartsVisible });

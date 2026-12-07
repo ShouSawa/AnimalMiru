@@ -81,6 +81,16 @@
 
 .trials {
   margin: 10px 0;
+}
+
+.trials summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #2d6a4f;
+}
+
+.trials ul {
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
