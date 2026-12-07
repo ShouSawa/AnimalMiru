@@ -10,8 +10,9 @@ const toInputValue = (sec) => {
 };
 
 // 比較する試行1件の入力欄。startSec は設定エリアで適用している表示開始時間（UNIX秒）。
-// onFocusList は正解経路と設定の一覧を取り直す
-export default function TrialForm({ routes, configs, startSec, onFocusList, onAdd }) {
+// onFocusList は正解経路と設定の一覧を取り直す。
+// onRecalc には「新設定で再計算」を押したときの config_id を伝える。recalcDisabled はそのボタンを押せない状態
+export default function TrialForm({ routes, configs, startSec, onFocusList, onAdd, onRecalc, recalcDisabled }) {
   const [title, setTitle] = useState("");
   const [routeId, setRouteId] = useState("");
   const [configId, setConfigId] = useState("");
@@ -71,6 +72,14 @@ export default function TrialForm({ routes, configs, startSec, onFocusList, onAd
         <input type="number" min="0" max="600" value={margin} required onChange={(e) => setMargin(e.target.value)} />
       </label>
       <button className={styles.button}>試行を追加</button>
+      <button
+        type="button"
+        className={styles.button}
+        disabled={recalcDisabled || !selectedConfig}
+        onClick={() => onRecalc(Number(selectedConfig))}
+      >
+        新設定で再計算
+      </button>
     </form>
   );
 }

@@ -56,11 +56,11 @@ export default function CompareArea({ startSec, routeVisible, onRouteVisible, on
     if (next) onShowSpan(next.from, next.to);
   };
 
-  const compare = async () => {
+  const compare = async (targets) => {
     setBusy(true);
     setMessage("計算中…");
     try {
-      const result = await postEvaluation(trials);
+      const result = await postEvaluation(targets);
       const list = [...result.pooled, ...result.trials];
       setReports(list);
       // 経路をすぐフィールドに表示できるよう、まとめではなく最初の試行を選ぶ
@@ -75,7 +75,14 @@ export default function CompareArea({ startSec, routeVisible, onRouteVisible, on
     }
   };
 
-  const routeTitle = (id) => routes.find((r) => r.route_id === id)?.title ?? "（削除された経路）";
+  // 全試行の推定の設定を configId に書き換えて計算し直す
+  const recalc = (configId) => {
+    const next = trials.map((t) => ({ ...t, config_id: configId }));
+    setTrials(next);
+    compare(next);
+  };
+
+  const routeTitle =(id) => routes.find((r) => r.route_id === id)?.title ?? "（削除された経路）";
 
   return (
     <div className={styles.panel}>
@@ -86,6 +93,8 @@ export default function CompareArea({ startSec, routeVisible, onRouteVisible, on
         startSec={startSec}
         onFocusList={reload}
         onAdd={(trial) => setTrials((prev) => [...prev, trial])}
+        onRecalc={recalc}
+        recalcDisabled={busy || !trials.length}
       />
 
       <details className={styles.trials}>
@@ -106,7 +115,7 @@ export default function CompareArea({ startSec, routeVisible, onRouteVisible, on
       </details>
 
       <div className={styles.actions}>
-        <button className={styles.button} disabled={busy || !trials.length} onClick={compare}>
+        <button className={styles.button} disabled={busy || !trials.length} onClick={() => compare(trials)}>
           比較を計算
         </button>
         {span && <TimeSlider from={span.from} to={span.to} value={ts} onChange={setSliderTs} />}
