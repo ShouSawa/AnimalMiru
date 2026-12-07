@@ -119,8 +119,8 @@ export default function Home() {
   const frame = useEstimateFrame({ enabled: positionVisible, realtime, pastFromSec, edgeSec: toSec, rangeTs });
   // ノード→センサ→[[UNIX秒, 値(0〜255)], ...]
   const [series, setSeries] = useState({});
-  // 使用中の推定設定のノード間隔[m]。パラメータ調整エリアが取得できたら反映する
-  const [nodeSpacing, setNodeSpacing] = useState(DEFAULT_NODE_SPACING_M);
+  // 使用中の推定設定。パラメータ調整エリアが取得できたら、ノード間隔と視野の半角を地図に反映する
+  const [config, setConfig] = useState(null);
 
   // 過去データの確認: 適用した期間のデータを取得する
   useEffect(() => {
@@ -188,7 +188,7 @@ export default function Home() {
     }
   }
 
-  const routePositions = nodeRoutePositions(nodeSpacing);
+  const routePositions = nodeRoutePositions(config?.node_spacing_m ?? DEFAULT_NODE_SPACING_M);
 
   // テストフィールドの仮ノード座標（後から実測値に差し替え可能）
   // routeTop, routeLeft: 経路表示モードでの位置（ノードは推定設定のノード間隔どおり、グラフは地図の外周）
@@ -288,6 +288,7 @@ export default function Home() {
 
         {sensorRangeVisible && (
           <SensorRanges
+            fovHalfDeg={config?.fov_half_deg}
             sectors={nodes.flatMap((node) =>
               node.charts.map((chart) => ({
                 ...placeOf(node, routeMode),
@@ -334,7 +335,7 @@ export default function Home() {
         onRoute={setCompareRoute}
       />
 
-      <ConfigPanel onNodeSpacing={setNodeSpacing} />
+      <ConfigPanel onConfig={setConfig} />
 
       {/* データ解析エリア：グラフ表示期間内の各センサの最大・最小電圧 */}
       <div className={styles.analysisArea}>

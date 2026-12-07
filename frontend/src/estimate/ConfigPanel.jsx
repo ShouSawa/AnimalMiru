@@ -5,8 +5,8 @@ import { CONFIG_FIELDS, SENSOR_FIELDS, parseFieldValue, sensorValue } from "./co
 import { fetchConfigs, postActive, postConfig } from "./configApi";
 
 // 経路推定のパラメータ（estimator_config と estimator_sensor）の表示・編集・使用する設定番号の選択。
-// onNodeSpacing には使用中の設定のノード間隔[m]を伝える
-export default function ConfigPanel({ onNodeSpacing }) {
+// onConfig には使用中の設定を伝える
+export default function ConfigPanel({ onConfig }) {
   const [data, setData] = useState({ configs: [] });
   // 編集中の属性だけが入る: { 属性名: 入力中の文字列 }
   const [drafts, setDrafts] = useState({});
@@ -26,11 +26,10 @@ export default function ConfigPanel({ onNodeSpacing }) {
   }, []);
 
   const current = data.configs.find((c) => c.main);
-  const nodeSpacing = current?.node_spacing_m;
 
   useEffect(() => {
-    if (nodeSpacing !== undefined) onNodeSpacing(nodeSpacing);
-  }, [nodeSpacing, onNodeSpacing]);
+    if (current) onConfig(current);
+  }, [current, onConfig]);
 
   const run = async (action) => {
     setBusy(true);
