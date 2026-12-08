@@ -29,7 +29,7 @@ export default function PointSection({ report, method, onMethod }) {
 
   return (
     <div className={styles.section}>
-      <div className={styles.heading}>手法の比較（点の誤差）</div>
+      <div className={styles.heading}>手法の比較（ユークリッド誤差）</div>
       <Table
         head={["手法", ...(selectable ? ["適用"] : []), "中央値[m]", "平均[m]", "RMSE[m]", "90%点[m]", "最大[m]", "平均IG[bit]", "区画正解率", "隣まで許す", "κ", "説明"]}
         rows={methods.map((m) => [
